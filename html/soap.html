@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Riayati — SOAP Test Harness</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <!-- Tailwind + Alpine + Chart.js -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#effaf6',100:'#d7f2e7',200:'#aee6d0',300:'#7ed6b6',400:'#49c399',500:'#22b07f',600:'#169568',700:'#107655',800:'#0d5c45',900:'#0a4b39' },
+            ink: { 50:'#f7f7f8',100:'#eeeff1',200:'#d9dbe0',300:'#b6bbc5',400:'#9199a9',500:'#6f7a8e',600:'#556076',700:'#424a5c',800:'#323846',900:'#262b37' }
+          },
+          boxShadow: { soft:'0 10px 25px -10px rgba(16,118,85,.25), 0 6px 10px -6px rgba(16,118,85,.2)' }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-ink-50 text-ink-900">
+  <!-- Shared header -->
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-ink-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="/html/home.html" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 shadow-soft"></div>
+        <span class="font-semibold text-ink-900 group-hover:text-brand-700 transition">Riayati Console</span>
+      </a>
+      <nav class="flex items-center gap-2 text-sm">
+        <a href="/html/soap.html" class="px-3 py-2 rounded-lg bg-ink-100">SOAP</a>
+        <a href="/html/metrics.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Metrics</a>
+        <a href="/html/health.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Health</a>
+        <a href="/html/config.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Config</a>
+        <a href="/html/home.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Common</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <h1 class="text-2xl font-bold mb-2">SOAP Test Harness</h1>
+    <p class="text-sm text-ink-600 mb-6">Paste a SOAP envelope, post it to your FastAPI endpoint, and inspect the response.</p>
+
+    <!-- Endpoint -->
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft mb-6">
+      <div class="grid md:grid-cols-2 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-ink-700">URL path (same-origin)</label>
+          <input id="endpoint" type="text" value="/api/proxy/riayati-hub"
+            class="mt-1 block w-full px-3 py-2 border border-ink-200 rounded-lg focus:ring-brand-500 focus:border-brand-500 sm:text-sm" />
+          <p class="mt-1 text-xs text-ink-500">This page is served from <code>/html</code> and can call your API directly.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-ink-700 mb-1">Forward parameter</label>
+          <div class="flex items-center gap-4">
+            <label class="flex items-center gap-1"><input type="radio" name="forward" value="default" checked /> Default</label>
+            <label class="flex items-center gap-1"><input type="radio" name="forward" value="true" /> forward=true</label>
+            <label class="flex items-center gap-1"><input type="radio" name="forward" value="false" /> forward=false</label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOAP XML -->
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft mb-6">
+      <label class="block text-sm font-medium text-ink-700 mb-2">SOAP XML</label>
+      <textarea id="soapInput" placeholder="Paste your SOAP envelope here..."
+        class="w-full min-h-[260px] p-3 border border-ink-200 rounded-lg font-mono text-sm focus:ring-brand-500 focus:border-brand-500"></textarea>
+      <div class="flex gap-3 mt-4 flex-wrap">
+        <input type="file" id="filePicker" accept=".xml,.txt"
+          class="text-sm file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-ink-100 file:text-ink-800 hover:file:bg-ink-200" />
+        <button id="prettyBtn" type="button" class="px-3 py-2 rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200">Pretty print XML</button>
+        <button id="clearBtn" type="button" class="px-3 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700">Clear</button>
+      </div>
+    </section>
+
+    <!-- Actions -->
+    <div class="flex items-center gap-6 mb-6 flex-wrap">
+      <button id="sendBtn" type="button" class="px-4 py-2 rounded-lg bg-brand-600 text-white hover:bg-brand-700">POST to Endpoint</button>
+      <span class="text-sm">Status: <strong id="status" class="ml-1">idle</strong></span>
+      <span class="text-sm">Latency: <strong id="latency">–</strong></span>
+    </div>
+
+    <!-- Response -->
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft">
+      <h2 class="text-lg font-semibold mb-3">Response</h2>
+      <pre id="respBody" class="bg-ink-50 p-4 rounded-lg border border-ink-100 text-sm">No response yet.</pre>
+      <div class="flex gap-3 mt-4">
+        <button id="copyBtn" type="button" class="px-3 py-2 rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200">Copy</button>
+        <button id="downloadBtn" type="button" class="px-3 py-2 rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200">Download</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- JS from your original harness -->
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    function buildUrl() {
+      const base = $('endpoint').value.trim() || '/api/proxy/Hub/proxy_service';
+      const forward = [...document.querySelectorAll('input[name="forward"]')].find(r => r.checked)?.value || 'default';
+      if (forward === 'default') return base;
+      const flag = forward === 'true' ? 'true' : 'false';
+      return base + (base.includes('?') ? '&' : '?') + 'forward=' + flag;
+    }
+
+    function prettyXml(xmlStr) {
+      try {
+        const parser = new DOMParser();
+        const xml = parser.parseFromString(xmlStr, 'application/xml');
+        if (xml.getElementsByTagName('parsererror').length) return xmlStr;
+        const xs = new XMLSerializer().serializeToString(xml);
+        const PADDING = '  ';
+        let reg = /(>)(<)(\/*)/g;
+        let xmlFormatted = xs.replace(reg, '$1\r\n$2$3');
+        let pad = 0;
+        return xmlFormatted.split('\r\n').map((line) => {
+          let indent = 0;
+          if (line.match(/.+<\/\w[^>]*>$/)) { indent = 0; }
+          else if (line.match(/^<\/\w/)) { if (pad !== 0) pad -= 1; }
+          else if (line.match(/^<\w([^>]*[^/])?>.*$/)) { indent = 1; }
+          const out = PADDING.repeat(pad) + line;
+          pad += indent;
+          return out;
+        }).join('\r\n');
+      } catch { return xmlStr; }
+    }
+
+    $('prettyBtn').addEventListener('click', () => {
+      const val = $('soapInput').value;
+      if (val.trim()) $('soapInput').value = prettyXml(val);
+    });
+
+    $('clearBtn').addEventListener('click', () => {
+      $('soapInput').value = '';
+      $('respBody').textContent = 'No response yet.';
+      $('status').textContent = 'idle';
+      $('latency').textContent = '–';
+    });
+
+    $('filePicker').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const text = await file.text();
+      $('soapInput').value = text;
+    });
+
+    $('sendBtn').addEventListener('click', async () => {
+      const soap = $('soapInput').value;
+      if (!soap.trim()) {
+        alert('Please paste a SOAP envelope first.');
+        return;
+      }
+      const url = buildUrl();
+      const t0 = performance.now();
+      $('status').textContent = 'sending…';
+      try {
+        const resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/soap+xml; charset=utf-8' },
+          body: soap
+        });
+        const text = await resp.text();
+        const t1 = performance.now();
+        $('latency').textContent = `${(t1 - t0).toFixed(0)} ms`;
+        $('status').textContent = `${resp.status} ${resp.statusText}`;
+        $('status').className = resp.ok ? 'text-green-600 font-medium' : 'text-red-600 font-medium';
+        const ct = resp.headers.get('content-type') || '';
+        $('respBody').textContent = ct.includes('xml') ? prettyXml(text) : text;
+      } catch (err) {
+        $('status').textContent = 'network error';
+        $('status').className = 'text-red-600 font-medium';
+        $('respBody').textContent = String(err || 'Unknown error');
+      }
+    });
+
+    $('copyBtn').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText($('respBody').textContent); } catch {}
+    });
+
+    $('downloadBtn').addEventListener('click', () => {
+      const blob = new Blob([$(
+        'respBody').textContent], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'soap_response.txt';
+      document.body.appendChild(a);
+      a.click(); a.remove(); URL.revokeObjectURL(a.href);
+    });
+  </script>
+</body>
+</html>

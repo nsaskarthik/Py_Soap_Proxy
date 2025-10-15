@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Riayati — Metrics</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+</head>
+<body class="bg-ink-50 text-ink-900">
+  <!-- Header -->
+  <header class="sticky top-0 bg-white border-b border-ink-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="/html/home.html" class="flex items-center gap-2">
+        <div class="w-9 h-9 rounded-xl bg-brand-600"></div>
+        <span class="font-semibold">Riayati Console</span>
+      </a>
+      <nav class="flex items-center gap-2 text-sm">
+        <a href="/html/soap.html" class="px-3 py-2">SOAP</a>
+        <a href="/html/metrics.html" class="px-3 py-2 bg-ink-100 rounded-lg">Metrics</a>
+        <a href="/html/health.html" class="px-3 py-2">Health</a>
+        <a href="/html/config.html" class="px-3 py-2">Config</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <h1 class="text-xl font-bold mb-6">Metrics Dashboard</h1>
+    <canvas id="dailyChart" class="w-full h-64 mb-8"></canvas>
+    <canvas id="overallChart" class="w-full h-64"></canvas>
+  </main>
+
+  <script>
+    async function loadCharts() {
+        try {
+            // --- Daily ---
+            const today = new Date().toISOString().slice(0, 10);
+            const d = await fetch(`/metrics/search/daily-times?date=${today}`);
+            if (!d.ok) throw new Error(`daily-times HTTP ${d.status}`);
+            const daily = await d.json();
+            if (!daily || !daily.categories) throw new Error("daily-times payload missing categories");
+
+    const dailyCtx = document.getElementById('dailyChart');
+    new Chart(dailyCtx, {
+      type: 'bar',
+      data: {
+        labels: daily.categories.map(c => c.category),
+        datasets: [
+          {
+            label: 'Avg Time',
+            data: daily.categories.map(c => c.avg),
+            backgroundColor: '#22b07f'
+          }
+        ]
+      }
+    });
+
+    // --- Overall ---
+    const o = await fetch(`/metrics/search/overall-times?start=2025-09-01&end=2025-09-31`);
+    if (!o.ok) throw new Error(`overall-times HTTP ${o.status}`);
+    const overall = await o.json();
+    if (!overall || !overall.categories) throw new Error("overall-times payload missing categories");
+
+    const overallCtx = document.getElementById('overallChart');
+    new Chart(overallCtx, {
+      type: 'line',
+      data: {
+        labels: overall.categories.map(c => c.category),
+        datasets: [
+          {
+            label: 'Avg Time',
+            data: overall.categories.map(c => c.avg),
+            borderColor: '#0b5',
+            fill: false,
+            tension: 0.3
+          }
+        ]
+      }
+    });
+
+  } catch (err) {
+    console.error("loadCharts failed:", err);
+  }
+}
+
+loadCharts();
+</script>
+
+</body>
+</html>

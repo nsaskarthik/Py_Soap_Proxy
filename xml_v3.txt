@@ -1,0 +1,187 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<SOAP-ENV:Envelope
+  xmlns:SOAP-ENV="http://www.w3.org/2003/05/soap-envelope"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xmlns:s="http://www.w3.org/2001/XMLSchema"
+  xmlns:wsa="http://www.w3.org/2005/08/addressing"
+  xmlns:wsse="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-secext-1.0.xsd"
+  xmlns:wsu="http://docs.oasis-open.org/wss/2004/01/oasis-200401-wss-wssecurity-utility-1.0.xsd">
+
+  <SOAP-ENV:Header>
+    <wsa:Action SOAP-ENV:mustUnderstand="true">
+      urn:hl7-org:v3:PRPA_IN201305UV02:CrossGatewayPatientDiscovery
+    </wsa:Action>
+
+    <wsa:From>
+      <wsa:Address>http://HIE-DEV-UCDB01:52773/csp/healthshare/hsregistry/HS.IHE.XCPD.InitiatingGateway.Operations.cls</wsa:Address>
+    </wsa:From>
+
+    <wsa:MessageID>urn:uuid:DC169368-097E-11EC-BC8A-005056AAC996</wsa:MessageID>
+
+    <wsa:ReplyTo SOAP-ENV:mustUnderstand="true">
+      <wsa:Address>http://www.w3.org/2005/08/addressing/anonymous</wsa:Address>
+    </wsa:ReplyTo>
+
+    <wsa:To>http://localhost:11000/TestHarness.Service.HTTPService.cls</wsa:To>
+
+    <wsse:Security>
+      <saml:Assertion
+          xmlns:saml="urn:oasis:names:tc:SAML:2.0:assertion"
+          ID="Id-DC1651AA-097E-11EC-BC8A-005056AAC996"
+          IssueInstant="2022-08-30T10:41:40.462Z"
+          Version="2.0">
+
+        <saml:Issuer Format="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified">
+          O=Internet Widgits Pty Ltd,ST=Some-State,C=AU
+        </saml:Issuer>
+
+        <saml:Subject>
+          <saml:NameID Format="urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified">manis</saml:NameID>
+          <saml:SubjectConfirmation Method="urn:oasis:names:tc:SAML:2.0:cm:bearer"/>
+        </saml:Subject>
+
+        <saml:Conditions NotBefore="2022-08-29T00:00:00.000Z" NotOnOrAfter="2022-09-09T00:00:00.000Z">
+          <saml:AudienceRestriction>
+            <saml:Audience>http://ihe.connectathon.XUA/X-ServiceProvider-IHE-Connectathon</saml:Audience>
+          </saml:AudienceRestriction>
+        </saml:Conditions>
+
+        <saml:AuthnStatement AuthnInstant="2022-08-30T10:36:40.462Z">
+          <saml:SubjectLocality Address="10.106.96.6" DNSName="HIE-DEV-UCDB01"/>
+          <saml:AuthnContext>
+            <saml:AuthnContextClassRef>
+              urn:oasis:names:tc:SAML:2.0:ac:classes:PasswordProtectedTransport
+            </saml:AuthnContextClassRef>
+          </saml:AuthnContext>
+        </saml:AuthnStatement>
+
+        <saml:AttributeStatement>
+          <saml:Attribute Name="urn:oasis:names:tc:xspa:1.0:subject:subject-id">
+            <saml:AttributeValue xsi:type="s:string">manis</saml:AttributeValue>
+          </saml:Attribute>
+          <saml:Attribute Name="urn:oasis:names:tc:xspa:1.0:subject:organization">
+            <saml:AttributeValue xsi:type="s:string">RIAYATI</saml:AttributeValue>
+          </saml:Attribute>
+          <saml:Attribute Name="urn:oasis:names:tc:xspa:1.0:subject:organization-id">
+            <saml:AttributeValue xsi:type="s:string">2.16.840.1.113883.3.8991.1</saml:AttributeValue>
+          </saml:Attribute>
+          <saml:Attribute Name="urn:oasis:names:tc:xacml:2.0:subject:role">
+            <saml:AttributeValue>
+              <hl7:Role xmlns:hl7="urn:hl7-org:v3"
+                        code="223366009"
+                        codeSystem="2.16.840.1.113883.6.96"
+                        codeSystemName="SNOMED CT"
+                        displayName="Healthcare professional"
+                        xsi:type="hl7:CE"/>
+            </saml:AttributeValue>
+          </saml:Attribute>
+          <saml:Attribute Name="urn:oasis:names:tc:xspa:1.0:subject:purposeofuse">
+            <saml:AttributeValue>
+              <hl7:PurposeOfUse xmlns:hl7="urn:hl7-org:v3"
+                                code="99-101"
+                                codeSystem="1.3.6.1.4.1.21367.3000.4.1"
+                                codeSystemName="connectathon PurposeOfUse codes"
+                                displayName="TREATMENT"
+                                xsi:type="hl7:CE"/>
+            </saml:AttributeValue>
+          </saml:Attribute>
+          <saml:Attribute Name="urn:ihe:iti:xca:2010:homeCommunityId">
+            <saml:AttributeValue xsi:type="s:string">2.16.840.1.113883.3.8991.1</saml:AttributeValue>
+          </saml:Attribute>
+        </saml:AttributeStatement>
+
+        <!-- XMLDSIG signature with canonical URIs -->
+        <ds:Signature xmlns:ds="http://www.w3.org/2000/09/xmldsig#" Id="Id-DC28E676-097E-11EC-BC8A-005056AAC996">
+          <ds:SignedInfo>
+            <ds:CanonicalizationMethod Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+            <ds:SignatureMethod Algorithm="http://www.w3.org/2000/09/xmldsig#rsa-sha1"/>
+            <ds:Reference URI="#Id-DC1651AA-097E-11EC-BC8A-005056AAC996">
+              <ds:Transforms>
+                <ds:Transform Algorithm="http://www.w3.org/2000/09/xmldsig#enveloped-signature"/>
+                <ds:Transform Algorithm="http://www.w3.org/2001/10/xml-exc-c14n#"/>
+              </ds:Transforms>
+              <ds:DigestMethod Algorithm="http://www.w3.org/2000/09/xmldsig#sha1"/>
+              <ds:DigestValue>iRun.....</ds:DigestValue>
+            </ds:Reference>
+          </ds:SignedInfo>
+          <ds:SignatureValue>jrvJBl7sdfffffffffffffffffffffffffffffffffffffffffffffff.....</ds:SignatureValue>
+          <ds:KeyInfo>
+            <ds:X509Data>
+              <ds:X509Certificate>MIIFazCCA1O.....</ds:X509Certificate>
+            </ds:X509Data>
+          </ds:KeyInfo>
+        </ds:Signature>
+
+      </saml:Assertion>
+    </wsse:Security>
+  </SOAP-ENV:Header>
+
+  <SOAP-ENV:Body>
+    <PRPA_IN201305UV02
+        xmlns="urn:hl7-org:v3"
+        xmlns:hl7="urn:hl7-org:v3"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        ITSVersion="XML_1.0">
+
+      <id root="DC14B156-097E-11EC-9978-005056AAC996" extension="1"/>
+      <creationTime value="20210830144140+0400"/>
+      <interactionId root="2.16.840.1.113883.1.6" extension="PRPA_IN201305UV02"/>
+      <processingCode code="T"/>
+      <processingModeCode code="T"/>
+      <acceptAckCode code="AL"/>
+
+      <receiver typeCode="RCV">
+        <device classCode="DEV" determinerCode="INSTANCE">
+          <asAgent classCode="AGNT">
+            <representedOrganization classCode="ORG" determinerCode="INSTANCE">
+              <id root="2.16.840.1.113883.3.9030"/>
+            </representedOrganization>
+          </asAgent>
+        </device>
+      </receiver>
+
+      <sender typeCode="SND">
+        <device classCode="DEV" determinerCode="INSTANCE">
+          <id root="2.16.840.1.113883.3.8991.1.3"/>
+          <asAgent classCode="AGNT">
+            <representedOrganization classCode="ORG" determinerCode="INSTANCE">
+              <id root="2.16.840.1.113883.3.8991.1"/>
+            </representedOrganization>
+          </asAgent>
+        </device>
+      </sender>
+
+      <controlActProcess moodCode="EVN" classCode="CACT">
+        <code code="PRPA_TE201305UV02" codeSystem="2.16.840.1.113883.1.6"/>
+        <authorOrPerformer typeCode="AUT">
+          <assignedDevice classCode="ASSIGNED">
+            <id root="2.16.840.1.113883.3.8991.1"/>
+          </assignedDevice>
+        </authorOrPerformer>
+
+        <queryByParameter>
+          <queryId root="DC14B14C-097E-11EC-9978-005056AAC996" extension="1"/>
+          <statusCode code="new"/>
+          <responseModalityCode code="R"/>
+          <responsePriorityCode code="I"/>
+
+          <parameterList>
+            <livingSubjectAdministrativeGender>
+              <value code="M"/>
+              <semanticsText>LivingSubject.administrativeGender</semanticsText>
+            </livingSubjectAdministrativeGender>
+            <livingSubjectBirthTime>
+              <value value="19560527"/>
+              <semanticsText>LivingSubject.birthTime</semanticsText>
+            </livingSubjectBirthTime>
+            <livingSubjectId>
+              <value root="2.16.840.1.113883.4.330" extension="PPSSO012345"/>
+              <semanticsText>LivingSubject.id</semanticsText>
+            </livingSubjectId>
+          </parameterList>
+        </queryByParameter>
+
+      </controlActProcess>
+    </PRPA_IN201305UV02>
+  </SOAP-ENV:Body>
+</SOAP-ENV:Envelope>

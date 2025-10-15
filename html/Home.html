@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Riayati — Console</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#effaf6',100:'#d7f2e7',200:'#aee6d0',300:'#7ed6b6',400:'#49c399',500:'#22b07f',600:'#169568',700:'#107655',800:'#0d5c45',900:'#0a4b39' },
+            ink: { 50:'#f7f7f8',100:'#eeeff1',200:'#d9dbe0',300:'#b6bbc5',400:'#9199a9',500:'#6f7a8e',600:'#556076',700:'#424a5c',800:'#323846',900:'#262b37' }
+          },
+          boxShadow: { soft:'0 10px 25px -10px rgba(16,118,85,.25), 0 6px 10px -6px rgba(16,118,85,.2)' }
+        }
+      }
+    }
+  </script>
+  <script defer src="https://unpkg.com/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-ink-50 text-ink-900">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 bg-white/80 backdrop-blur border-b border-ink-100">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="/html/home.html" class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-brand-600 shadow-soft"></div>
+        <span class="font-semibold text-ink-900">Riayati Console</span>
+      </a>
+      <nav class="flex items-center gap-2 text-sm">
+        <a href="/html/soap.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">SOAP</a>
+        <a href="/html/metrics.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Metrics</a>
+        <a href="/html/health.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Health</a>
+        <a href="/html/config.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Config</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+    <div class="grid md:grid-cols-3 gap-6">
+      <a href="/html/soap.html" class="rounded-2xl bg-white p-6 border border-ink-100 hover:border-brand-300 hover:shadow-soft transition">
+        <div class="text-brand-700 font-semibold mb-1">SOAP Test Harness</div>
+        <p class="text-sm text-ink-600">Send SOAP envelopes, measure latency, inspect responses.</p>
+      </a>
+      <a href="/html/metrics.html" class="rounded-2xl bg-white p-6 border border-ink-100 hover:border-brand-300 hover:shadow-soft transition">
+        <div class="text-brand-700 font-semibold mb-1">Metrics Dashboard</div>
+        <p class="text-sm text-ink-600">Daily & overall KPIs, latency distributions.</p>
+      </a>
+      <a href="/html/health.html" class="rounded-2xl bg-white p-6 border border-ink-100 hover:border-brand-300 hover:shadow-soft transition">
+        <div class="text-brand-700 font-semibold mb-1">Health</div>
+        <p class="text-sm text-ink-600">Live service status and uptime.</p>
+      </a>
+      <a href="/html/config.html" class="rounded-2xl bg-white p-6 border border-ink-100 hover:border-brand-300 hover:shadow-soft transition">
+        <div class="text-brand-700 font-semibold mb-1">Config</div>
+        <p class="text-sm text-ink-600">Manage SAML key/cert uploads with backup.</p>
+      </a>
+    </div>
+  </main>
+</body>
+</html>

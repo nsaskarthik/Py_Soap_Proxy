@@ -1,0 +1,20 @@
+2025-09-25 21:17:44,862 [ERROR] SAML certificate file does not exist: C:\certs\dev_signing_cert.pem
+2025-09-25 21:17:44,863 [ERROR] SAML private key file does not exist: C:\certs\dev_signing_key.pem
+2025-09-25 21:17:44,864 [INFO] Environment: dev
+2025-09-25 21:17:44,864 [INFO] SAML_CERT_FILE: C:\certs\dev_signing_cert.pem
+2025-09-25 21:17:44,865 [INFO] SAML_PRIVATE_KEY_FILE: C:\certs\dev_signing_key.pem
+2025-09-25 21:17:44,865 [INFO] IRIS_SOAP_URL: http://iris-vm.internal:52773/csp/healthshare/hsregistry/HS.IHE.XCPD.InitiatingGateway.Operations.cls
+2025-09-25 21:17:44,865 [INFO] SERVER running on 127.0.0.1:8000
+2025-09-25 21:17:44,866 [INFO] DEFAULT_FORWARD_TO_IRIS=False
+2025-09-25 21:24:58,647 [INFO] Environment: dev
+2025-09-25 21:24:58,647 [INFO] SAML_CERT_FILE: C:\Users\nuthalapati.karthik\pyenv\pyProjects\proxypassprj\Certs\dev_signing_cert.pem
+2025-09-25 21:24:58,648 [INFO] SAML_PRIVATE_KEY_FILE: C:\Users\nuthalapati.karthik\pyenv\pyProjects\proxypassprj\Certs\dev_signing_key.pem
+2025-09-25 21:24:58,648 [INFO] IRIS_SOAP_URL: http://iris-vm.internal:52773/csp/healthshare/hsregistry/HS.IHE.XCPD.InitiatingGateway.Operations.cls
+2025-09-25 21:24:58,648 [INFO] SERVER running on 127.0.0.1:8000
+2025-09-25 21:24:58,648 [INFO] DEFAULT_FORWARD_TO_IRIS=False
+2025-09-25 21:25:34,992 [INFO] Environment: dev
+2025-09-25 21:25:34,994 [INFO] SAML_CERT_FILE: C:\Users\nuthalapati.karthik\pyenv\pyProjects\proxypassprj\Certs\dev_signing_cert.pem
+2025-09-25 21:25:34,994 [INFO] SAML_PRIVATE_KEY_FILE: C:\Users\nuthalapati.karthik\pyenv\pyProjects\proxypassprj\Certs\dev_signing_key.pem
+2025-09-25 21:25:34,995 [INFO] IRIS_SOAP_URL: http://iris-vm.internal:52773/csp/healthshare/hsregistry/HS.IHE.XCPD.InitiatingGateway.Operations.cls
+2025-09-25 21:25:34,995 [INFO] SERVER running on 127.0.0.1:8000
+2025-09-25 21:25:34,996 [INFO] DEFAULT_FORWARD_TO_IRIS=False
