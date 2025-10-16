@@ -4,7 +4,7 @@ from fastapi import FastAPI, Request, Response
 from starlette.staticfiles import StaticFiles
 from app.config import config
 from app.config.config import logger
-from app.api import proxy
+from app.api import config_api, healthy, proxy
 from prometheus_client import CollectorRegistry, Counter, Histogram, generate_latest, CONTENT_TYPE_LATEST
 from app.api import metrics
 
@@ -21,6 +21,8 @@ app = FastAPI(title="Riayati_API_Services")
 app.mount("/html", StaticFiles(directory="html"), name="html")
 
 app.include_router(proxy.router, prefix="/api/proxy", tags=["Riayati"])
+app.include_router(config_api.router, prefix="/api")
+app.include_router(healthy.router)
 app.include_router(metrics.router)
 
 
@@ -44,11 +46,6 @@ async def count_requests(request: Request, call_next):
         extra={"method": method, "endpoint": endpoint, "status": response.status_code},
     )
     return response
-
-
-@app.get("/health")
-async def health():
-    return {"status": "UP"}
 
 
 if __name__ == "__main__":
