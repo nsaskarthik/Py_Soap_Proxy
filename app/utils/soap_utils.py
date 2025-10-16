@@ -1,5 +1,6 @@
 import httpx
-import config
+
+from app.config import config
 from app.config.config import logger
 
 
