@@ -5,54 +5,142 @@
   <title>Riayati — Config</title>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#f2fbf6',100:'#def4e9',200:'#bce8d4',300:'#8fd9bb',400:'#60c9a1',500:'#32b887',600:'#1f9c71',700:'#187c5a',800:'#136147',900:'#0f4f3b' },
+            ink: { 50:'#f8f9fb',100:'#eef1f6',200:'#d8dde9',300:'#b6c0d3',400:'#8f9cb6',500:'#6d7a96',600:'#53607b',700:'#424c63',800:'#2f374a',900:'#232b3a' }
+          },
+          boxShadow: {
+            soft:'0 18px 35px -18px rgba(31,156,113,.45), 0 10px 24px -14px rgba(17,36,74,.35)'
+          }
+        }
+      }
+    }
+  </script>
 </head>
-<body class="bg-ink-50 text-ink-900">
+<body class="bg-gradient-to-br from-ink-50 via-white to-ink-100 text-ink-900 min-h-screen">
   <!-- Header -->
-  <header class="sticky top-0 bg-white border-b border-ink-100">
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur border-b border-ink-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <a href="/html/home.html" class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-xl bg-brand-600"></div>
-        <span class="font-semibold">Riayati Console</span>
+      <a href="/html/home.html" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-brand-500 shadow-soft"></div>
+        <span class="font-semibold text-ink-900 group-hover:text-brand-600 transition">Riayati Console</span>
       </a>
-      <nav class="flex items-center gap-2 text-sm">
-        <a href="/html/soap.html" class="px-3 py-2">SOAP</a>
-        <a href="/html/metrics.html" class="px-3 py-2">Metrics</a>
-        <a href="/html/health.html" class="px-3 py-2">Health</a>
-        <a href="/html/config.html" class="px-3 py-2 bg-ink-100 rounded-lg">Config</a>
+      <nav class="flex items-center gap-1 text-sm">
+        <a href="/html/soap.html" class="px-3 py-2 rounded-lg hover:bg-ink-100">SOAP</a>
+        <a href="/html/metrics.html" class="px-3 py-2 rounded-lg hover:bg-ink-100">Metrics</a>
+        <a href="/html/health.html" class="px-3 py-2 rounded-lg hover:bg-ink-100">Health</a>
+        <a href="/html/config.html" class="px-3 py-2 rounded-lg bg-brand-500/10 text-brand-700 border border-brand-200">Config</a>
       </nav>
     </div>
   </header>
 
-  <main class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft mb-6">
-      <h2 class="font-semibold mb-3">Upload SAML Keys</h2>
-      <form id="uploadForm" class="grid gap-4">
-        <input type="file" name="private_key" class="block w-full border border-ink-200 rounded-lg p-2">
-        <input type="file" name="certificate" class="block w-full border border-ink-200 rounded-lg p-2">
-        <input type="password" name="key_password" placeholder="Optional key password" class="block w-full border border-ink-200 rounded-lg p-2">
-        <button type="submit" class="px-3 py-2 rounded-lg bg-brand-600 text-white">Upload</button>
-      </form>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
+    <section class="rounded-3xl bg-white border border-ink-100/70 shadow-soft p-10 space-y-6">
+      <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+        <div>
+          <p class="text-xs uppercase text-ink-500">Runbook</p>
+          <h1 class="text-3xl font-semibold text-ink-900">SAML configuration workflow</h1>
+          <p class="mt-2 text-sm text-ink-600 max-w-2xl">Mock instructions demonstrating how the console guides end-to-end credential rotation across multiple testing rounds.</p>
+        </div>
+        <span class="px-4 py-2 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-700">Mock data</span>
+      </header>
+      <div class="grid md:grid-cols-3 gap-6 text-sm text-ink-700">
+        <article class="p-6 rounded-2xl border border-ink-100 bg-ink-50/60 space-y-3">
+          <h3 class="text-sm font-semibold text-ink-900">1. Prepare</h3>
+          <ul class="space-y-2">
+            <li>• Collect partner metadata files (v3.4).</li>
+            <li>• Generate new RSA key pair (4096-bit).</li>
+            <li>• Stage passphrase in secure vault.</li>
+          </ul>
+        </article>
+        <article class="p-6 rounded-2xl border border-ink-100 bg-ink-50/60 space-y-3">
+          <h3 class="text-sm font-semibold text-ink-900">2. Execute</h3>
+          <ul class="space-y-2">
+            <li>• Upload private key and certificate below.</li>
+            <li>• Trigger automated SOAP round to verify signature.</li>
+            <li>• Capture metrics from /metrics endpoint.</li>
+          </ul>
+        </article>
+        <article class="p-6 rounded-2xl border border-ink-100 bg-ink-50/60 space-y-3">
+          <h3 class="text-sm font-semibold text-ink-900">3. Validate</h3>
+          <ul class="space-y-2">
+            <li>• Confirm partner ACK in round 3.</li>
+            <li>• Archive artefacts to storage account.</li>
+            <li>• Update rotation ledger (see below).</li>
+          </ul>
+        </article>
+      </div>
     </section>
 
-    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft">
-      <h2 class="font-semibold mb-3">Current Status</h2>
-      <pre id="statusBox" class="bg-ink-50 p-4 rounded-lg border border-ink-100 text-sm">—</pre>
+    <section class="grid lg:grid-cols-[1fr_.85fr] gap-8 items-start">
+      <form action="/config/saml-keys" method="post" class="rounded-3xl bg-white border border-ink-100/70 shadow-soft p-8 space-y-6">
+        <header>
+          <h2 class="text-lg font-semibold text-ink-900">Upload mock SAML artefacts</h2>
+          <p class="mt-2 text-sm text-ink-600">The form posts to <code class="font-mono text-xs">/config/saml-keys</code>; wire this endpoint in FastAPI to make it live.</p>
+        </header>
+        <label class="block text-sm font-medium text-ink-700">Private key (.pem)
+          <input type="file" name="private_key" class="mt-2 block w-full rounded-xl border border-ink-200 bg-ink-50/60 px-3 py-2" />
+        </label>
+        <label class="block text-sm font-medium text-ink-700">Certificate (.crt)
+          <input type="file" name="certificate" class="mt-2 block w-full rounded-xl border border-ink-200 bg-ink-50/60 px-3 py-2" />
+        </label>
+        <label class="block text-sm font-medium text-ink-700">Key passphrase
+          <input type="password" name="key_password" placeholder="Optional" class="mt-2 block w-full rounded-xl border border-ink-200 bg-ink-50/60 px-3 py-2" />
+        </label>
+        <button type="submit" class="px-5 py-3 rounded-xl bg-brand-500 text-white font-medium shadow-soft hover:bg-brand-600">Upload mock payload</button>
+      </form>
+
+      <div class="rounded-3xl bg-white border border-ink-100/70 shadow-soft p-8 space-y-6">
+        <header class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-ink-900">Rotation ledger (sample)</h2>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-ink-900 text-white">Synthetic</span>
+        </header>
+        <div class="overflow-hidden rounded-2xl border border-ink-100">
+          <table class="min-w-full divide-y divide-ink-100 text-sm">
+            <thead class="bg-ink-50 text-ink-600 uppercase text-xs tracking-wide">
+              <tr>
+                <th class="px-4 py-3 text-left">Date</th>
+                <th class="px-4 py-3 text-left">Round</th>
+                <th class="px-4 py-3 text-left">Action</th>
+                <th class="px-4 py-3 text-left">Operator</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-ink-100 text-ink-700">
+              <tr>
+                <td class="px-4 py-4 font-medium">2024-06-17</td>
+                <td class="px-4 py-4">Round 3</td>
+                <td class="px-4 py-4">Promoted cert v2024.6-b to production</td>
+                <td class="px-4 py-4">S. Rahman</td>
+              </tr>
+              <tr class="bg-brand-50/40">
+                <td class="px-4 py-4 font-medium">2024-06-16</td>
+                <td class="px-4 py-4">Round 2</td>
+                <td class="px-4 py-4">Validated failover keystore integrity</td>
+                <td class="px-4 py-4">M. Al Amiri</td>
+              </tr>
+              <tr>
+                <td class="px-4 py-4 font-medium">2024-06-15</td>
+                <td class="px-4 py-4">Round 1</td>
+                <td class="px-4 py-4">Generated baseline RSA pair (4096-bit)</td>
+                <td class="px-4 py-4">J. Varma</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rounded-2xl border border-ink-100 bg-ink-50/70 p-6 text-sm text-ink-700 space-y-2">
+          <p class="font-semibold text-ink-900">Checklist before promotion</p>
+          <ul class="space-y-1">
+            <li>• Download encrypted backup to vault storage.</li>
+            <li>• Update partner metadata endpoint references.</li>
+            <li>• Attach SOAP regression report to ticket.</li>
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
-
-  <script>
-    async function loadStatus(){
-      const r = await fetch('/config/status'); const j = await r.json();
-      document.getElementById('statusBox').textContent = JSON.stringify(j,null,2);
-    }
-    document.getElementById('uploadForm').addEventListener('submit', async e=>{
-      e.preventDefault();
-      const fd = new FormData(e.target);
-      const r = await fetch('/config/saml-keys', {method:'POST', body:fd});
-      const j = await r.json();
-      document.getElementById('statusBox').textContent = JSON.stringify(j,null,2);
-    });
-    loadStatus();
-  </script>
 </body>
 </html>

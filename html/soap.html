@@ -11,8 +11,8 @@
       theme: {
         extend: {
           colors: {
-            brand: { 50:'#effaf6',100:'#d7f2e7',200:'#aee6d0',300:'#7ed6b6',400:'#49c399',500:'#22b07f',600:'#169568',700:'#107655',800:'#0d5c45',900:'#0a4b39' },
-            ink: { 50:'#f7f7f8',100:'#eeeff1',200:'#d9dbe0',300:'#b6bbc5',400:'#9199a9',500:'#6f7a8e',600:'#556076',700:'#424a5c',800:'#323846',900:'#262b37' }
+            brand: { 50:'#f2fbf6',100:'#def4e9',200:'#bce8d4',300:'#8fd9bb',400:'#60c9a1',500:'#32b887',600:'#1f9c71',700:'#187c5a',800:'#136147',900:'#0f4f3b' },
+            ink: { 50:'#f8f9fb',100:'#eef1f6',200:'#d8dde9',300:'#b6c0d3',400:'#8f9cb6',500:'#6d7a96',600:'#53607b',700:'#424c63',800:'#2f374a',900:'#232b3a' }
           },
           boxShadow: { soft:'0 10px 25px -10px rgba(16,118,85,.25), 0 6px 10px -6px rgba(16,118,85,.2)' }
         }
@@ -33,18 +33,19 @@
         <a href="/html/metrics.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Metrics</a>
         <a href="/html/health.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Health</a>
         <a href="/html/config.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Config</a>
-        <a href="/html/home.html" class="px-3 py-2 rounded-lg hover:bg-ink-50">Common</a>
       </nav>
     </div>
   </header>
 
   <!-- Main -->
-  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <h1 class="text-2xl font-bold mb-2">SOAP Test Harness</h1>
-    <p class="text-sm text-ink-600 mb-6">Paste a SOAP envelope, post it to your FastAPI endpoint, and inspect the response.</p>
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+    <header>
+      <h1 class="text-2xl font-bold mb-2">SOAP Test Harness</h1>
+      <p class="text-sm text-ink-600">Paste a SOAP envelope, post it to your FastAPI endpoint, validate signature handling, and inspect the response.</p>
+    </header>
 
-    <!-- Endpoint -->
-    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft mb-6">
+    <!-- Endpoint & controls -->
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft space-y-6">
       <div class="grid md:grid-cols-2 gap-6">
         <div>
           <label class="block text-sm font-medium text-ink-700">URL path (same-origin)</label>
@@ -61,10 +62,64 @@
           </div>
         </div>
       </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-ink-700">SOAPAction header</label>
+          <input id="soapAction" type="text" value="urn:riayati:claims:submit"
+            class="mt-1 block w-full px-3 py-2 border border-ink-200 rounded-lg focus:ring-brand-500 focus:border-brand-500 sm:text-sm" />
+          <p class="mt-1 text-xs text-ink-500">Sent as <code>SOAPAction</code> header for policy routing.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-ink-700">Partner code</label>
+          <select id="partner" class="mt-1 block w-full px-3 py-2 border border-ink-200 rounded-lg focus:ring-brand-500 focus:border-brand-500 sm:text-sm">
+            <option value="DXB-Claims" selected>DXB-Claims</option>
+            <option value="SEHA-Live">SEHA-Live</option>
+            <option value="AbuDhabi-Pharm">AbuDhabi-Pharm</option>
+            <option value="MOH-R&D">MOH-R&amp;D</option>
+          </select>
+          <p class="mt-1 text-xs text-ink-500">Propagated via <code>X-Partner-Code</code>.</p>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-ink-700">Correlation ID</label>
+          <div class="flex gap-2 items-center">
+            <input id="correlation" type="text"
+              class="mt-1 block w-full px-3 py-2 border border-ink-200 rounded-lg focus:ring-brand-500 focus:border-brand-500 sm:text-sm" />
+            <button id="regenCorrelation" type="button" class="mt-1 px-3 py-2 rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200">Regenerate</button>
+          </div>
+          <p class="mt-1 text-xs text-ink-500">Used as <code>X-Correlation-Id</code> for tracing.</p>
+        </div>
+      </div>
+      <div class="grid md:grid-cols-3 gap-6">
+        <div>
+          <label class="block text-sm font-medium text-ink-700">Environment</label>
+          <select id="environment" class="mt-1 block w-full px-3 py-2 border border-ink-200 rounded-lg focus:ring-brand-500 focus:border-brand-500 sm:text-sm">
+            <option value="production" selected>Production</option>
+            <option value="staging">Staging</option>
+            <option value="sandbox">Sandbox</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-ink-700">Alert threshold</label>
+          <div class="mt-1 flex items-center gap-3">
+            <input id="alertThreshold" type="number" value="5" min="1" max="20"
+              class="w-20 px-3 py-2 border border-ink-200 rounded-lg focus:ring-brand-500 focus:border-brand-500 sm:text-sm" />
+            <span class="text-xs text-ink-500">Consecutive faults before on-call ping.</span>
+          </div>
+        </div>
+        <div>
+          <fieldset class="mt-1">
+            <legend class="text-sm font-medium text-ink-700">Signature scenario</legend>
+            <div class="mt-2 flex flex-col gap-2 text-sm text-ink-600">
+              <label class="flex items-center gap-2"><input type="radio" name="signatureMode" value="intact" checked /> Send with intact WS-Security signature</label>
+              <label class="flex items-center gap-2"><input type="radio" name="signatureMode" value="mutate" /> Tamper signature value before sending</label>
+            </div>
+          </fieldset>
+        </div>
+      </div>
     </section>
 
     <!-- SOAP XML -->
-    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft mb-6">
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft">
       <label class="block text-sm font-medium text-ink-700 mb-2">SOAP XML</label>
       <textarea id="soapInput" placeholder="Paste your SOAP envelope here..."
         class="w-full min-h-[260px] p-3 border border-ink-200 rounded-lg font-mono text-sm focus:ring-brand-500 focus:border-brand-500"></textarea>
@@ -72,16 +127,24 @@
         <input type="file" id="filePicker" accept=".xml,.txt"
           class="text-sm file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:bg-ink-100 file:text-ink-800 hover:file:bg-ink-200" />
         <button id="prettyBtn" type="button" class="px-3 py-2 rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200">Pretty print XML</button>
+        <button id="mutateBtn" type="button" class="px-3 py-2 rounded-lg bg-amber-500/20 text-amber-700 hover:bg-amber-500/30">Mutate signature block</button>
         <button id="clearBtn" type="button" class="px-3 py-2 rounded-lg bg-red-600 text-white hover:bg-red-700">Clear</button>
       </div>
     </section>
 
     <!-- Actions -->
-    <div class="flex items-center gap-6 mb-6 flex-wrap">
-      <button id="sendBtn" type="button" class="px-4 py-2 rounded-lg bg-brand-600 text-white hover:bg-brand-700">POST to Endpoint</button>
-      <span class="text-sm">Status: <strong id="status" class="ml-1">idle</strong></span>
-      <span class="text-sm">Latency: <strong id="latency">–</strong></span>
-    </div>
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft">
+      <div class="flex items-center gap-6 mb-6 flex-wrap">
+        <button id="sendBtn" type="button" class="px-4 py-2 rounded-lg bg-brand-600 text-white hover:bg-brand-700">POST to Endpoint</button>
+        <span class="text-sm">Status: <strong id="status" class="ml-1">idle</strong></span>
+        <span class="text-sm">Latency: <strong id="latency">–</strong></span>
+        <span class="text-sm">Fault streak: <strong id="faultStreak">0</strong> / <span id="faultThreshold">5</span></span>
+      </div>
+      <div class="rounded-xl border border-ink-100 bg-ink-50 p-4 text-xs text-ink-600 space-y-2">
+        <p><strong>Alert automation:</strong> Once the streak of consecutive faults meets the threshold, an alert banner will surface here and the metrics dashboard will show the same event.</p>
+        <p id="alertBanner" class="hidden px-3 py-2 rounded-lg bg-red-100 text-red-700 font-semibold">Alert triggered — notifying Riayati on-call.</p>
+      </div>
+    </section>
 
     <!-- Response -->
     <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft">
@@ -92,11 +155,47 @@
         <button id="downloadBtn" type="button" class="px-3 py-2 rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200">Download</button>
       </div>
     </section>
+
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft">
+      <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-4">
+        <div>
+          <h2 class="text-lg font-semibold">Request log (local)</h2>
+          <p class="text-xs text-ink-500">Tracks parameters, status, signature mode, and digest for the last 10 runs.</p>
+        </div>
+        <button id="clearLogBtn" type="button" class="px-3 py-2 rounded-lg bg-ink-100 text-ink-700 hover:bg-ink-200">Clear log</button>
+      </header>
+      <div class="overflow-x-auto -mx-4">
+        <table class="min-w-full divide-y divide-ink-100 text-sm">
+          <thead class="bg-ink-50 text-ink-600 uppercase text-xs tracking-wide">
+            <tr>
+              <th class="px-4 py-3 text-left">Time</th>
+              <th class="px-4 py-3 text-left">Partner</th>
+              <th class="px-4 py-3 text-left">SOAPAction</th>
+              <th class="px-4 py-3 text-left">Status</th>
+              <th class="px-4 py-3 text-left">Latency</th>
+              <th class="px-4 py-3 text-left">Signature mode</th>
+              <th class="px-4 py-3 text-left">Digest</th>
+            </tr>
+          </thead>
+          <tbody id="logBody" class="divide-y divide-ink-100 text-ink-800">
+            <tr>
+              <td colspan="7" class="px-4 py-3 text-center text-xs text-ink-500">No requests captured yet.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <!-- JS from your original harness -->
   <script>
     const $ = (id) => document.getElementById(id);
+    const log = [];
+    let faultStreak = 0;
+
+    function initialiseCorrelation() {
+      $('correlation').value = 'riayati-' + crypto.randomUUID();
+    }
 
     function buildUrl() {
       const base = $('endpoint').value.trim() || '/api/proxy/Hub/proxy_service';
@@ -104,6 +203,55 @@
       if (forward === 'default') return base;
       const flag = forward === 'true' ? 'true' : 'false';
       return base + (base.includes('?') ? '&' : '?') + 'forward=' + flag;
+    }
+
+    function hashEnvelope(xmlStr) {
+      if (!xmlStr) return '—';
+      let hash = 0;
+      for (let i = 0; i < xmlStr.length; i += 1) {
+        hash = Math.imul(31, hash) + xmlStr.charCodeAt(i);
+        hash |= 0;
+      }
+      return Math.abs(hash).toString(16).slice(0, 8);
+    }
+
+    function mutateSignature(xmlStr) {
+      if (!xmlStr) return xmlStr;
+      const tamperedValue = 'tampered-' + Date.now().toString(36);
+      const regex = /<ds:SignatureValue[^>]*>([\s\S]*?)<\/ds:SignatureValue>/i;
+      if (regex.test(xmlStr)) {
+        return xmlStr.replace(regex, `<ds:SignatureValue>${tamperedValue}<\/ds:SignatureValue>`);
+      }
+      return xmlStr;
+    }
+
+    function renderLog() {
+      const body = $('logBody');
+      if (!log.length) {
+        body.innerHTML = '<tr><td colspan="7" class="px-4 py-3 text-center text-xs text-ink-500">No requests captured yet.</td></tr>';
+        return;
+      }
+      body.innerHTML = log.map(entry => `
+        <tr>
+          <td class="px-4 py-3 font-medium">${entry.time}</td>
+          <td class="px-4 py-3">${entry.partner}</td>
+          <td class="px-4 py-3 text-ink-500">${entry.soapAction}</td>
+          <td class="px-4 py-3">${entry.status}</td>
+          <td class="px-4 py-3">${entry.latency}</td>
+          <td class="px-4 py-3">${entry.signatureMode}</td>
+          <td class="px-4 py-3 font-mono text-xs">${entry.digest}</td>
+        </tr>`).join('');
+    }
+
+    function updateFaultBanner() {
+      $('faultStreak').textContent = faultStreak;
+      const threshold = Number($('alertThreshold').value || 5);
+      $('faultThreshold').textContent = threshold;
+      if (faultStreak >= threshold) {
+        $('alertBanner').classList.remove('hidden');
+      } else {
+        $('alertBanner').classList.add('hidden');
+      }
     }
 
     function prettyXml(xmlStr) {
@@ -133,10 +281,22 @@
       if (val.trim()) $('soapInput').value = prettyXml(val);
     });
 
+    $('mutateBtn').addEventListener('click', () => {
+      const current = $('soapInput').value;
+      if (!current.trim()) {
+        alert('Paste an envelope before mutating the signature.');
+        return;
+      }
+      const mutated = mutateSignature(current);
+      $('soapInput').value = mutated;
+      $('respBody').textContent = 'Signature block mutated locally. Send to validate handling.';
+    });
+
     $('clearBtn').addEventListener('click', () => {
       $('soapInput').value = '';
       $('respBody').textContent = 'No response yet.';
       $('status').textContent = 'idle';
+      $('status').className = 'ml-1';
       $('latency').textContent = '–';
     });
 
@@ -147,32 +307,96 @@
       $('soapInput').value = text;
     });
 
+    $('regenCorrelation').addEventListener('click', () => {
+      initialiseCorrelation();
+    });
+
+    $('clearLogBtn').addEventListener('click', () => {
+      log.length = 0;
+      renderLog();
+    });
+
+    $('alertThreshold').addEventListener('change', updateFaultBanner);
+
     $('sendBtn').addEventListener('click', async () => {
-      const soap = $('soapInput').value;
+      let soap = $('soapInput').value;
       if (!soap.trim()) {
         alert('Please paste a SOAP envelope first.');
         return;
       }
+      const signatureMode = [...document.querySelectorAll('input[name="signatureMode"]')].find(r => r.checked)?.value || 'intact';
+      if (signatureMode === 'mutate') {
+        soap = mutateSignature(soap);
+      }
       const url = buildUrl();
+      const soapAction = $('soapAction').value.trim();
+      const partner = $('partner').value;
+      const correlation = $('correlation').value.trim() || ('riayati-' + crypto.randomUUID());
+      $('correlation').value = correlation;
+      const environment = $('environment').value;
+      const threshold = Number($('alertThreshold').value || 5);
       const t0 = performance.now();
       $('status').textContent = 'sending…';
+      $('status').className = 'ml-1 text-ink-600';
+      $('alertBanner').classList.add('hidden');
       try {
+        const headers = {
+          'Content-Type': 'application/soap+xml; charset=utf-8',
+          'X-Partner-Code': partner,
+          'X-Correlation-Id': correlation,
+          'X-Environment': environment,
+          'X-Fault-Threshold': String(threshold)
+        };
+        if (soapAction) headers['SOAPAction'] = soapAction;
         const resp = await fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/soap+xml; charset=utf-8' },
+          headers,
           body: soap
         });
         const text = await resp.text();
         const t1 = performance.now();
-        $('latency').textContent = `${(t1 - t0).toFixed(0)} ms`;
+        const latency = `${(t1 - t0).toFixed(0)} ms`;
+        $('latency').textContent = latency;
         $('status').textContent = `${resp.status} ${resp.statusText}`;
-        $('status').className = resp.ok ? 'text-green-600 font-medium' : 'text-red-600 font-medium';
+        $('status').className = resp.ok ? 'ml-1 text-green-600 font-medium' : 'ml-1 text-red-600 font-medium';
         const ct = resp.headers.get('content-type') || '';
         $('respBody').textContent = ct.includes('xml') ? prettyXml(text) : text;
+        if (resp.ok) {
+          faultStreak = 0;
+        } else {
+          faultStreak += 1;
+        }
+        updateFaultBanner();
+        const entry = {
+          time: new Date().toLocaleTimeString(),
+          partner,
+          soapAction: soapAction || '—',
+          status: `${resp.status}`,
+          latency,
+          signatureMode,
+          digest: hashEnvelope(soap)
+        };
+        log.unshift(entry);
+        if (log.length > 10) log.pop();
+        renderLog();
       } catch (err) {
+        faultStreak += 1;
+        updateFaultBanner();
         $('status').textContent = 'network error';
-        $('status').className = 'text-red-600 font-medium';
+        $('status').className = 'ml-1 text-red-600 font-medium';
         $('respBody').textContent = String(err || 'Unknown error');
+        const entry = {
+          time: new Date().toLocaleTimeString(),
+          partner,
+          soapAction: soapAction || '—',
+          status: 'network error',
+          latency: '—',
+          signatureMode,
+          digest: hashEnvelope(soap)
+        };
+        log.unshift(entry);
+        if (log.length > 10) log.pop();
+        renderLog();
       }
     });
 
@@ -181,14 +405,18 @@
     });
 
     $('downloadBtn').addEventListener('click', () => {
-      const blob = new Blob([$(
-        'respBody').textContent], { type: 'text/plain;charset=utf-8' });
+      const blob = new Blob([$('respBody').textContent], { type: 'text/plain;charset=utf-8' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'soap_response.txt';
       document.body.appendChild(a);
-      a.click(); a.remove(); URL.revokeObjectURL(a.href);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(a.href);
     });
+
+    initialiseCorrelation();
+    updateFaultBanner();
   </script>
 </body>
 </html>

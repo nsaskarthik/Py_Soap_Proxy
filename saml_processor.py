@@ -1,5 +1,8 @@
+"""Utilities for stripping and re-signing SAML assertions with signxml."""
+
 from lxml import etree
 from signxml import XMLSigner
+
 from app.config import config
 from app.config.config import logger
 
@@ -34,10 +37,21 @@ class SoapSamlProcessor:
         parent.remove(assertion)
 
     def strip_existing_assertion_signatures(self) -> "SoapSamlProcessor":
-        sign_value= self.assertion.find(".//ds:SignatureValue", NSMAP)
+        signature = self.assertion.find(".//ds:Signature", namespaces=NSMAP)
+        if signature is None:
+            logger.info("soap.assertion.signature.missing")
+            return self
+
+        sign_value = signature.find(".//ds:SignatureValue", namespaces=NSMAP)
         if sign_value is not None:
-            print("signature  not received")
-        sign_value.text = ""
+            sign_value.text = ""
+
+        digest_value = signature.find(".//ds:DigestValue", namespaces=NSMAP)
+        if digest_value is not None:
+            digest_value.text = ""
+
+        logger.info("soap.assertion.signature.stripped")
+        return self
 
 
     def sign_assertion(self) -> "SoapSamlProcessor":

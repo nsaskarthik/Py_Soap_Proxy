@@ -5,50 +5,163 @@
   <title>Riayati — Health</title>
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: { 50:'#f2fbf6',100:'#def4e9',200:'#bce8d4',300:'#8fd9bb',400:'#60c9a1',500:'#32b887',600:'#1f9c71',700:'#187c5a',800:'#136147',900:'#0f4f3b' },
+            ink: { 50:'#f8f9fb',100:'#eef1f6',200:'#d8dde9',300:'#b6c0d3',400:'#8f9cb6',500:'#6d7a96',600:'#53607b',700:'#424c63',800:'#2f374a',900:'#232b3a' }
+          },
+          boxShadow: {
+            soft:'0 18px 35px -18px rgba(31,156,113,.45), 0 10px 24px -14px rgba(17,36,74,.35)'
+          }
+        }
+      }
+    }
+  </script>
 </head>
-<body class="bg-ink-50 text-ink-900">
+<body class="bg-gradient-to-br from-ink-50 via-white to-ink-100 text-ink-900 min-h-screen">
   <!-- Header -->
-  <header class="sticky top-0 bg-white border-b border-ink-100">
+  <header class="sticky top-0 z-40 bg-white/85 backdrop-blur border-b border-ink-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <a href="/html/home.html" class="flex items-center gap-2">
-        <div class="w-9 h-9 rounded-xl bg-brand-600"></div>
-        <span class="font-semibold">Riayati Console</span>
+      <a href="/html/home.html" class="flex items-center gap-3 group">
+        <div class="w-9 h-9 rounded-xl bg-brand-500 shadow-soft"></div>
+        <span class="font-semibold text-ink-900 group-hover:text-brand-600 transition">Riayati Console</span>
       </a>
-      <nav class="flex items-center gap-2 text-sm">
-        <a href="/html/soap.html" class="px-3 py-2">SOAP</a>
-        <a href="/html/metrics.html" class="px-3 py-2">Metrics</a>
-        <a href="/html/health.html" class="px-3 py-2 bg-ink-100 rounded-lg">Health</a>
-        <a href="/html/config.html" class="px-3 py-2">Config</a>
+      <nav class="flex items-center gap-1 text-sm">
+        <a href="/html/soap.html" class="px-3 py-2 rounded-lg hover:bg-ink-100">SOAP</a>
+        <a href="/html/metrics.html" class="px-3 py-2 rounded-lg hover:bg-ink-100">Metrics</a>
+        <a href="/html/health.html" class="px-3 py-2 rounded-lg bg-brand-500/10 text-brand-700 border border-brand-200">Health</a>
+        <a href="/html/config.html" class="px-3 py-2 rounded-lg hover:bg-ink-100">Config</a>
       </nav>
     </div>
   </header>
 
-  <main class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
-    <div id="healthBox" class="rounded-2xl bg-white p-8 border border-ink-100 shadow-soft flex items-center justify-between">
-      <div>
-        <div class="text-sm text-ink-600">Service Status</div>
-        <div class="text-3xl font-semibold flex items-center gap-3">
-          <span id="statusDot" class="w-3 h-3 rounded-full bg-gray-400"></span>
-          <span id="statusText">—</span>
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-12">
+    <section class="grid lg:grid-cols-[1.1fr_.9fr] gap-8 items-stretch">
+      <div class="rounded-3xl bg-white border border-ink-100/70 shadow-soft p-10 space-y-8">
+        <header>
+          <p class="text-xs uppercase text-ink-500">Primary heartbeat</p>
+          <h1 class="mt-2 text-3xl font-semibold text-ink-900">Service health snapshot</h1>
+          <p class="mt-3 text-sm text-ink-600">Mock status derived from synthetic uptime checks every 60 seconds across three regions.</p>
+        </header>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <article class="rounded-2xl border border-ink-100 bg-ink-50/60 p-5 space-y-2">
+            <p class="text-xs uppercase text-ink-500">Status</p>
+            <div class="flex items-center gap-2 text-lg font-semibold text-ink-900">
+              <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
+              Up</div>
+            <p class="text-xs text-ink-500">Synthetic</p>
+          </article>
+          <article class="rounded-2xl border border-ink-100 bg-ink-50/60 p-5 space-y-2">
+            <p class="text-xs uppercase text-ink-500">Uptime (30d)</p>
+            <p class="text-lg font-semibold text-ink-900">99.91%</p>
+            <p class="text-xs text-ink-500">Target ≥ 99.9%</p>
+          </article>
+          <article class="rounded-2xl border border-ink-100 bg-ink-50/60 p-5 space-y-2">
+            <p class="text-xs uppercase text-ink-500">Latency (p95)</p>
+            <p class="text-lg font-semibold text-ink-900">1.34 s</p>
+            <p class="text-xs text-ink-500">Measured last round</p>
+          </article>
         </div>
-        <div class="mt-2 text-ink-600">Uptime: <span id="uptime">—</span></div>
+        <div class="rounded-2xl border border-ink-100 p-6 bg-gradient-to-br from-brand-50/70 to-white">
+          <p class="text-xs uppercase text-ink-500">Next scheduled probe</p>
+          <p class="mt-3 text-lg font-semibold text-ink-900">In 12 minutes</p>
+          <p class="mt-2 text-sm text-ink-600">Regional agents: DXB • AUH • RAK</p>
+        </div>
       </div>
-      <button onclick="checkHealth()" class="px-4 py-2 rounded-lg bg-brand-600 text-white">Refresh</button>
-    </div>
-  </main>
 
-  <script>
-    async function checkHealth(){
-      try{
-        const r = await fetch('/health'); const j = await r.json();
-        document.getElementById('statusText').textContent = j.status;
-        document.getElementById('statusDot').className = j.status==='UP'
-          ? 'w-3 h-3 rounded-full bg-green-500' : 'w-3 h-3 rounded-full bg-red-500';
-        const s = j.uptimeSeconds||0; const h=Math.floor(s/3600), m=Math.floor((s%3600)/60);
-        document.getElementById('uptime').textContent=`${h}h ${m}m`;
-      }catch{ document.getElementById('statusText').textContent='DOWN'; }
-    }
-    checkHealth();
-  </script>
+      <div class="rounded-3xl bg-white border border-ink-100/70 shadow-soft p-8 space-y-6">
+        <header class="flex items-center justify-between">
+          <h2 class="text-lg font-semibold text-ink-900">Environment watch</h2>
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-ink-900 text-white">Synthetic</span>
+        </header>
+        <ul class="space-y-4 text-sm text-ink-700">
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-2 h-2 rounded-full bg-brand-500"></span>
+            <div>
+              <p class="font-semibold text-ink-900">Production — Proxy Cluster A</p>
+              <p class="text-xs text-ink-500">Uptime 100% (rolling 7d), latest deploy 2024-06-16 22:45 UTC.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-2 h-2 rounded-full bg-brand-500"></span>
+            <div>
+              <p class="font-semibold text-ink-900">Staging — Proxy Cluster B</p>
+              <p class="text-xs text-ink-500">One transient TLS renegotiation warning during round 2.</p>
+            </div>
+          </li>
+          <li class="flex items-start gap-3">
+            <span class="mt-1 w-2 h-2 rounded-full bg-amber-500"></span>
+            <div>
+              <p class="font-semibold text-ink-900">Sandbox — Partner sandbox</p>
+              <p class="text-xs text-ink-500">Error budget usage 46%, watch certificate expiry 2024-07-01.</p>
+            </div>
+          </li>
+        </ul>
+        <div class="rounded-2xl border border-ink-100 bg-ink-50/70 p-6 space-y-3">
+          <div class="flex items-center justify-between text-xs uppercase text-ink-500">
+            <span>Incident log</span>
+            <span>Last 30 days</span>
+          </div>
+          <dl class="grid grid-cols-2 gap-4 text-sm text-ink-700">
+            <div>
+              <dt class="text-xs uppercase text-ink-500">High severity</dt>
+              <dd class="text-lg font-semibold text-ink-900">0</dd>
+            </div>
+            <div>
+              <dt class="text-xs uppercase text-ink-500">Medium severity</dt>
+              <dd class="text-lg font-semibold text-ink-900">1</dd>
+            </div>
+            <div>
+              <dt class="text-xs uppercase text-ink-500">Low severity</dt>
+              <dd class="text-lg font-semibold text-ink-900">4</dd>
+            </div>
+            <div>
+              <dt class="text-xs uppercase text-ink-500">Open follow-ups</dt>
+              <dd class="text-lg font-semibold text-ink-900">2</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="rounded-3xl bg-white border border-ink-100/70 shadow-soft p-10 space-y-8">
+      <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+        <div>
+          <h2 class="text-xl font-semibold text-ink-900">Health verification cadence</h2>
+          <p class="text-sm text-ink-600">Outline of the manual checks we execute alongside automated pings for each round.</p>
+        </div>
+        <span class="px-4 py-2 rounded-full text-xs font-semibold bg-brand-500/10 text-brand-700">Mock checklist</span>
+      </header>
+      <div class="grid md:grid-cols-3 gap-6 text-sm text-ink-700">
+        <article class="p-6 rounded-2xl border border-ink-100 bg-ink-50/60 space-y-3">
+          <h3 class="text-sm font-semibold text-ink-900">Round 1 — Baseline</h3>
+          <ul class="space-y-2">
+            <li>• Confirm /health returns <span class="font-semibold text-brand-700">UP</span>.</li>
+            <li>• Verify TLS chain with latest SAML cert.</li>
+            <li>• Snapshot Prometheus counters post run.</li>
+          </ul>
+        </article>
+        <article class="p-6 rounded-2xl border border-ink-100 bg-ink-50/60 space-y-3">
+          <h3 class="text-sm font-semibold text-ink-900">Round 2 — Failover</h3>
+          <ul class="space-y-2">
+            <li>• Trigger DNS weight shift and observe warm-up.</li>
+            <li>• Ensure cached assertions revalidate.</li>
+            <li>• Collect logs for retry loops.</li>
+          </ul>
+        </article>
+        <article class="p-6 rounded-2xl border border-ink-100 bg-ink-50/60 space-y-3">
+          <h3 class="text-sm font-semibold text-ink-900">Round 3 — Regression</h3>
+          <ul class="space-y-2">
+            <li>• Monitor CPU saturation below 65%.</li>
+            <li>• Validate SOAP fault mappings for 403/500.</li>
+            <li>• Sign-off recorded in config runbook.</li>
+          </ul>
+        </article>
+      </div>
+    </section>
+  </main>
 </body>
 </html>
