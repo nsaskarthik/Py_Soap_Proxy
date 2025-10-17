@@ -1,0 +1,10 @@
+{
+  "environment": "dev",
+  "saml_cert_file": "certs/dev_signing_cert.pem",
+  "saml_private_key_file": "certs/dev_signing_key.pem",
+  "saml_private_key_password": null,
+  "iris_soap_url": "http://iris-vm.internal:52773/csp/healthshare/hsregistry/HS.IHE.XCPD.InitiatingGateway.Operations.cls",
+  "default_forward_to_iris": false,
+  "server_host": "0.0.0.0",
+  "server_port": 8000
+}

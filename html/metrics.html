@@ -27,7 +27,41 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
     <h1 class="text-xl font-bold mb-6">Metrics Dashboard</h1>
     <canvas id="dailyChart" class="w-full h-64 mb-8"></canvas>
-    <canvas id="overallChart" class="w-full h-64"></canvas>
+    <canvas id="overallChart" class="w-full h-64 mb-10"></canvas>
+
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft mb-10">
+      <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+        <h2 class="font-semibold">Hourly Request Metrics</h2>
+        <span id="hourlySummary" class="text-sm text-ink-500"></span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-ink-100 text-sm" id="hourlyTable">
+          <thead class="bg-ink-50 text-ink-600">
+            <tr>
+              <th class="px-3 py-2 text-left">Hour (UTC)</th>
+              <th class="px-3 py-2 text-right">Requests</th>
+              <th class="px-3 py-2 text-right">Responses</th>
+              <th class="px-3 py-2 text-right">Success</th>
+              <th class="px-3 py-2 text-right">Failure</th>
+              <th class="px-3 py-2 text-right">Failure %</th>
+              <th class="px-3 py-2 text-right">Avg (s)</th>
+              <th class="px-3 py-2 text-right">Min (s)</th>
+              <th class="px-3 py-2 text-right">Max (s)</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-ink-100">
+            <tr><td colspan="9" class="px-3 py-3 text-center text-ink-500">Loading…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft">
+      <h2 class="font-semibold mb-4">Tracked Metrics Catalogue</h2>
+      <ul id="metricsCatalogue" class="grid gap-3 text-sm text-ink-700">
+        <li class="text-ink-500">Loading…</li>
+      </ul>
+    </section>
   </main>
 
   <script>
@@ -81,9 +115,70 @@
   } catch (err) {
     console.error("loadCharts failed:", err);
   }
-}
+  }
+
+  async function loadHourly(){
+    const table = document.getElementById('hourlyTable').querySelector('tbody');
+    const summaryEl = document.getElementById('hourlySummary');
+    table.innerHTML = '<tr><td colspan="9" class="px-3 py-3 text-center text-ink-500">Loading…</td></tr>';
+
+    try {
+      const res = await fetch('/metrics/hourly');
+      if (!res.ok) throw new Error(`hourly HTTP ${res.status}`);
+      const data = await res.json();
+      const rows = data.hours ?? [];
+      if (!rows.length){
+        table.innerHTML = '<tr><td colspan="9" class="px-3 py-3 text-center text-ink-500">No traffic recorded yet.</td></tr>';
+      } else {
+        table.innerHTML = rows.map(r=>`
+          <tr>
+            <td class="px-3 py-2 font-mono">${r.hour}</td>
+            <td class="px-3 py-2 text-right">${r.requests}</td>
+            <td class="px-3 py-2 text-right">${r.responses}</td>
+            <td class="px-3 py-2 text-right text-emerald-600">${r.success}</td>
+            <td class="px-3 py-2 text-right text-rose-600">${r.failure}</td>
+            <td class="px-3 py-2 text-right">${r.failure_pct.toFixed(2)}%</td>
+            <td class="px-3 py-2 text-right">${r.avg_duration.toFixed(3)}</td>
+            <td class="px-3 py-2 text-right">${r.min_duration.toFixed(3)}</td>
+            <td class="px-3 py-2 text-right">${r.max_duration.toFixed(3)}</td>
+          </tr>
+        `).join('');
+      }
+
+      const summary = data.summary ?? {};
+      summaryEl.textContent = `Total responses: ${summary.responses ?? 0} · Failure: ${(summary.failure_pct ?? 0).toFixed(2)}% · Avg duration: ${(summary.avg_duration ?? 0).toFixed(3)}s`;
+    } catch (err) {
+      table.innerHTML = `<tr><td colspan="9" class="px-3 py-3 text-center text-rose-600">${err}</td></tr>`;
+      summaryEl.textContent = '';
+    }
+  }
+
+  async function loadCatalogue(){
+    const list = document.getElementById('metricsCatalogue');
+    list.innerHTML = '<li class="text-ink-500">Loading…</li>';
+    try {
+      const res = await fetch('/metrics/tracked');
+      if (!res.ok) throw new Error(`tracked HTTP ${res.status}`);
+      const data = await res.json();
+      const metrics = data.metrics ?? [];
+      if (!metrics.length){
+        list.innerHTML = '<li class="text-ink-500">No metrics registered.</li>';
+        return;
+      }
+      list.innerHTML = metrics.map(m => `
+        <li class="p-3 border border-ink-100 rounded-lg bg-ink-50">
+          <div class="font-medium text-ink-800">${m.name}</div>
+          <div class="text-ink-600">${m.description}</div>
+        </li>
+      `).join('');
+    } catch (err) {
+      list.innerHTML = `<li class="text-rose-600">${err}</li>`;
+    }
+  }
 
 loadCharts();
+loadHourly();
+loadCatalogue();
 </script>
 
 </body>

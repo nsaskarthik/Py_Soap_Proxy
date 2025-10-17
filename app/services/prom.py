@@ -1,6 +1,9 @@
 import os
-import requests
 from typing import Dict, Any, Optional
+
+import requests
+from requests import RequestException
+
 from app.config.config import logger
 
 
@@ -23,6 +26,13 @@ class PrometheusClient:
             r = requests.get(url, params=params, timeout=self.timeout)
             r.raise_for_status()
             return r.json()
-        except Exception as e:
-            logger.exception("prom.query_failed", extra={"query": query, "url": url})
-            raise
+        except RequestException as e:
+            logger.warning(
+                "prom.query_failed",
+                extra={"query": query, "url": url, "error": str(e)},
+            )
+            # Gracefully degrade when Prometheus is unreachable by returning the
+            # shape callers expect (an empty result set).  This allows the
+            # metrics endpoints to stay responsive even when no Prometheus
+            # server is available locally.
+            return {"status": "error", "data": {"result": []}}

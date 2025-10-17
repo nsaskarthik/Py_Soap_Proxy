@@ -1,7 +1,6 @@
 from lxml import etree
 from signxml import XMLSigner
-from app.config import config
-from app.config.config import logger
+from app.config.config import logger, app_config
 
 class XMLSignerWithSHA1(XMLSigner):
     def check_deprecated_methods(self):
@@ -41,8 +40,8 @@ class SoapSamlProcessor:
 
 
     def sign_assertion(self) -> "SoapSamlProcessor":
-        key_pem  = config.SAML_PRIVATE_KEY_FILE.read_text(encoding="utf-8")
-        cert_pem = config.SAML_CERT_FILE.read_text(encoding="utf-8")
+        key_pem  = app_config.saml_private_key_file.read_text(encoding="utf-8")
+        cert_pem = app_config.saml_cert_file.read_text(encoding="utf-8")
 
         signer = XMLSignerWithSHA1(signature_algorithm="rsa-sha1", digest_algorithm="sha1")
 
@@ -92,8 +91,8 @@ def sign_assertion(soap_xml: str) -> str:
 
     signed_assertion = signer.sign(
         assertion,
-        key=config.SAML_PRIVATE_KEY_FILE,
-        cert=config.SAML_CERT_FILE
+            key=app_config.saml_private_key_file,
+            cert=app_config.saml_cert_file
     )
     xml_str = etree.tostring(signed_assertion, pretty_print=True).decode()
     return xml_str

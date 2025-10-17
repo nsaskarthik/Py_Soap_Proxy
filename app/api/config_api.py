@@ -1,9 +1,11 @@
+import datetime
+import os
+import shutil
 from pathlib import Path
-import os, shutil, datetime
+
 from fastapi import APIRouter, UploadFile, File, Form, Header, HTTPException
 from fastapi.responses import JSONResponse
-from app.config import config
-from app.config.config import logger
+from app.config.config import logger, app_config, config_as_dict
 
 router = APIRouter(prefix="/config", tags=["config"])
 
@@ -33,8 +35,8 @@ async def upload_saml_keys(
     if b"-----BEGIN CERTIFICATE-----" not in cert_bytes:
         raise HTTPException(400, "Certificate must be PEM")
 
-    key_path = Path(config.SAML_PRIVATE_KEY_FILE)
-    cert_path = Path(config.SAML_CERT_FILE)
+    key_path = Path(app_config.saml_private_key_file)
+    cert_path = Path(app_config.saml_cert_file)
     backup_dir = key_path.parent / "backup"
 
     key_backup = _backup_file(key_path, backup_dir)
@@ -54,7 +56,7 @@ async def upload_saml_keys(
         pass
 
     if key_password is not None:
-        config.SAML_PRIVATE_KEY_PASSWORD = key_password
+        app_config.saml_private_key_password = key_password
         try:
             key_path.with_suffix(".pass").write_text(key_password, encoding="utf-8")
         except Exception:
@@ -71,12 +73,22 @@ async def upload_saml_keys(
 
 @router.get("/status")
 async def config_status(x_api_key: str | None = Header(default=None, convert_underscores=False)):
-    key_path = Path(config.SAML_PRIVATE_KEY_FILE)
-    cert_path = Path(config.SAML_CERT_FILE)
+    key_path = Path(app_config.saml_private_key_file)
+    cert_path = Path(app_config.saml_cert_file)
     res = {
-        "key_path": str(key_path),
-        "key_exists": key_path.exists(),
-        "cert_path": str(cert_path),
-        "cert_exists": cert_path.exists(),
+        "files": {
+            "key_path": str(key_path),
+            "key_exists": key_path.exists(),
+            "cert_path": str(cert_path),
+            "cert_exists": cert_path.exists(),
+        },
+        "config": config_as_dict(),
     }
     return JSONResponse(res)
+
+
+@router.get("/runtime")
+async def runtime_config() -> JSONResponse:
+    """Expose the JSON configuration currently loaded by the application."""
+
+    return JSONResponse(config_as_dict())

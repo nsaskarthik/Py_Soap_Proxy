@@ -1,8 +1,7 @@
 from typing import Optional
 from fastapi import APIRouter, Request, Query, HTTPException
 from fastapi.responses import Response
-from app.config import config
-from app.config.config import logger
+from app.config.config import logger, app_config
 from app.utils.saml_processor import SoapSamlProcessor
 from app.utils.soap_utils import forward_to_iris
 
@@ -25,7 +24,7 @@ async def soap_endpoint(request: Request, forward: Optional[bool] = Query(None))
         modified = proc.build()
         logger.info("After adding new signature to the exisitng")
 
-        forward_flag = config.DEFAULT_FORWARD_TO_IRIS if forward is None else forward
+        forward_flag = app_config.default_forward_to_iris if forward is None else forward
         if forward_flag:
             iris_resp = forward_to_iris(modified)
             return Response(content=iris_resp, media_type="application/soap+xml")

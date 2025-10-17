@@ -34,23 +34,70 @@
       </form>
     </section>
 
-    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft">
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft mb-6">
       <h2 class="font-semibold mb-3">Current Status</h2>
-      <pre id="statusBox" class="bg-ink-50 p-4 rounded-lg border border-ink-100 text-sm">—</pre>
+      <pre id="statusBox" class="bg-ink-50 p-4 rounded-lg border border-ink-100 text-sm">Loading…</pre>
+    </section>
+
+    <section class="rounded-2xl bg-white p-6 border border-ink-100 shadow-soft">
+      <h2 class="font-semibold mb-4">Runtime Configuration</h2>
+      <dl id="configGrid" class="divide-y divide-ink-100">
+        <div class="py-2 text-sm text-ink-500">Loading…</div>
+      </dl>
     </section>
   </main>
 
   <script>
+    const statusBox = document.getElementById('statusBox');
+    const configGrid = document.getElementById('configGrid');
+
+    function renderConfigGrid(config){
+      configGrid.innerHTML = '';
+      const entries = Object.entries(config || {}).sort((a,b)=>a[0].localeCompare(b[0]));
+      if (!entries.length){
+        const emptyRow = document.createElement('div');
+        emptyRow.className = 'py-2 text-sm text-ink-500';
+        emptyRow.textContent = 'No configuration values loaded.';
+        configGrid.appendChild(emptyRow);
+        return;
+      }
+      entries.forEach(([key,value])=>{
+        const row = document.createElement('div');
+        row.className = 'py-3 grid grid-cols-1 sm:grid-cols-3 gap-3';
+
+        const dt = document.createElement('dt');
+        dt.className = 'text-sm font-medium text-ink-700 break-all';
+        dt.textContent = key;
+
+        const dd = document.createElement('dd');
+        dd.className = 'text-sm text-ink-600 sm:col-span-2 break-all whitespace-pre-wrap';
+        if (value === null || value === undefined){
+          dd.textContent = '—';
+        } else if (typeof value === 'object'){
+          dd.textContent = JSON.stringify(value, null, 2);
+        } else {
+          dd.textContent = value;
+        }
+
+        row.appendChild(dt);
+        row.appendChild(dd);
+        configGrid.appendChild(row);
+      });
+    }
+
     async function loadStatus(){
-      const r = await fetch('/config/status'); const j = await r.json();
-      document.getElementById('statusBox').textContent = JSON.stringify(j,null,2);
+      const r = await fetch('/config/status');
+      const j = await r.json();
+      statusBox.textContent = JSON.stringify(j.files ?? j, null, 2);
+      renderConfigGrid(j.config ?? {});
     }
     document.getElementById('uploadForm').addEventListener('submit', async e=>{
       e.preventDefault();
       const fd = new FormData(e.target);
       const r = await fetch('/config/saml-keys', {method:'POST', body:fd});
       const j = await r.json();
-      document.getElementById('statusBox').textContent = JSON.stringify(j,null,2);
+      statusBox.textContent = JSON.stringify(j, null, 2);
+      loadStatus();
     });
     loadStatus();
   </script>
